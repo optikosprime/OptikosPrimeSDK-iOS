@@ -23,7 +23,7 @@ let package = Package(
         ),
         .binaryTarget(
             name: "OptikosPrimeSDK",
-            url: "https://github.com/optikosprime/OptikosPrimeSDK-iOS/releases/download/0.0.9/OptikosPrimeSDK.xcframework.zip",
-            checksum: "ec274249b518722892852b19953092c3ee8a6267eff36b7b5ea20972a0d7ea75")
+            url: "https://github.com/optikosprime/OptikosPrimeSDK-iOS/releases/download/0.0.10/OptikosPrimeSDK.xcframework.zip",
+            checksum: "b234bb856fc4c8de946c93f1b8019ae4846edfa24a0f8e51676cafb419e7e2ae")
     ]
 )

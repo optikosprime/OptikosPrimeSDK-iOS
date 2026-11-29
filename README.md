@@ -2,6 +2,10 @@
 
 Embed a guided vision check in your iOS app using SwiftUI, UIKit, or Objective-C. The SDK provides instructions, camera capture, analysis, results, and an optional questionnaire. Your app controls presentation, dismissal, and what to do with the result.
 
+For React Native apps, start with the [React Native integration guide](REACT_NATIVE.md), covering the native adapter, saved results, localized content, and explicit language selection on iOS and Android.
+
+Release **0.0.10** — see [release notes](CHANGELOG.md) and [release readiness](Documentation/ReleaseReadiness.md).
+
 ## Installation
 
 - iOS 16.6 or later.
@@ -295,6 +299,9 @@ Completion delivers one immutable `OptikosPrimeOutcome` on the main thread when 
 | `results` | `[OptikosPrimeAssessment]` | Aggregated assessments from both eyes |
 | `leftEye`, `rightEye` | `OptikosPrimeEyeResult` | Original camera probabilities and optional measurement ranges |
 | `questionnaire` | `OptikosPrimeQuestionResult` | Evaluated questionnaire assessment, or `.notAnswered` |
+| `schemaVersion` | `Int` | Exported JSON format version (2) |
+| `questionnaireAnswers` | `OptikosPrimeRecordedAnswers?` | Recorded answers; missing values are unknown |
+| `questionnaireVersion` | `Int?` | Completed questionnaire semantics version, when known |
 | `isNormal` | `Bool` | The aggregate contains only normal |
 | `isInconclusive` | `Bool` | The aggregate is empty or contains only inconclusive |
 
@@ -345,7 +352,7 @@ NSArray<OptikosPrimeAssessment *> *right = result.right;
 
 `try result.jsonData()` exports the result, not the outcome wrapper. Objective-C uses `jsonDataAndReturnError:`. Enum names serialize as strings. Assessment objects serialize only their `type`; display titles and subtitles are derived properties. `isNormal` and `isInconclusive` are also derived and not serialized. Unavailable range bounds are omitted. `questionnaire` is omitted when it is `.notAnswered`.
 
-This example represents an inconclusive camera measurement followed by a presbyopia questionnaire assessment:
+This legacy JSON example (without a schema version) represents an inconclusive camera measurement followed by a presbyopia questionnaire assessment. See the returned-result contract for the current version 2 example:
 
 ```json
 {
@@ -371,11 +378,11 @@ This example represents an inconclusive camera measurement followed by a presbyo
 }
 ```
 
-The output does not include captured videos, individual questionnaire answers, or age. `questionnaire` contains the evaluated assessment, not the raw answers.
+Version 2 output includes `schemaVersion`, recorded `questionnaireAnswers` (the four answers and `isOlderThan43`, when known), optional `questionnaireVersion`, and optional `woreGlassesOrContactLenses`. `questionnaire` remains the evaluated assessment. Missing answers mean unknown, never false. Captured videos and localized text are not exported.
 
 ### Migrate from the coarse conclusion
 
-Use `results` instead of switching on `conclusion == .finding`; use `left` and `right` for eye-specific assessments. `conclusion` and its initializer remain deprecated compatibility APIs. New JSON omits `conclusion`. Older result JSON can still be decoded: assessments are derived from its saved camera data and questionnaire. Rebuild native adapters against the updated SDK header and update JavaScript models to accept assessment arrays.
+Use `results` instead of switching on `conclusion == .finding`; use `left` and `right` for eye-specific assessments. `conclusion` and its initializer remain deprecated compatibility APIs. New JSON omits `conclusion`. Older result JSON can still be decoded: saved assessment arrays are preserved; only missing legacy arrays are derived from saved camera data and questionnaire. Rebuild native adapters against the updated SDK header and update JavaScript models to accept assessment arrays.
 
 SDK errors use domain `com.optikosprime.sdk`, available as `OptikosPrimeSDKBridge.errorDomain` in Swift and `[OptikosPrimeSDK errorDomain]` in Objective-C. Inspect the domain and code, rather than comparing error messages.
 
@@ -447,9 +454,9 @@ Prefer the complete-flow entry point for a guided test with a terminal outcome. 
 
 ## Example app and React Native
 
-See [TestApp](TestApp/README.md) for the sample application. Select **Swift** or **Objective-C**, then use **Start full vision check** to present the complete SDK flow, with `isOlderThan43: true`. **Check camera support** demonstrates the optional camera-info API in the selected language; the full flow also checks support automatically. The SDK displays final assessments and returns the typed result to the host. The app calls the SDK directly without network fixtures or simulator device-model overrides. The Objective-C integration is implemented in `TestApp/ObjCSDKExample.m`. The app uses the binary SDK package.
+See [TestApp](TestApp/README.md) for the sample application. Select **Swift** or **Objective-C**, then use **Start full vision check** to present the complete SDK flow, with `isOlderThan43: true`. **Check camera support** demonstrates the optional camera-info API in the selected language; the full flow also checks support automatically. The SDK displays final assessments and returns the typed result to the host. The app calls the SDK directly without network fixtures or simulator device-model overrides. The Objective-C integration is implemented in `TestApp/TestApp/ObjCSDKExample.m`. The app uses the binary SDK package.
 
-This repository does not provide a React Native package or complete bridge. A native adapter should translate the typed outcome into JavaScript values, using optional JSON export if convenient. The [React Native integration guide](TestApp/REACT_NATIVE.md) describes the native adapter contract.
+This repository does not provide a React Native package or complete bridge. A native adapter should translate the typed outcome into JavaScript values, using optional JSON export if convenient. The [React Native integration guide](REACT_NATIVE.md) describes the native adapter contract.
 
 
 ## Measurement sessions and questionnaire results
@@ -461,3 +468,15 @@ All four questionnaire answers are required and saved before completing the ques
 After successful submission, the answers and `isOlderThan43` determine the final assessment using VisionCheck’s four-question rules. The assessment is applied to both `left` and `right` and appears in aggregated `results`. `questionnaire` records that evaluation, while `leftEye` and `rightEye` retain the original camera probabilities and ranges. The SDK result screen displays the final assessment. Without completed questions, the camera-based per-eye assessments are used.
 
 Verify the complete measurement and questionnaire flow on a supported physical iPhone; simulator tests cover app launch and public result/error contracts.
+
+## Saved results and custom result UI
+
+SDK **0.0.10** adds version 2 JSON, saved-result presentation, and explicit-language APIs. See [Returned result contract](Documentation/ReturnedResults.md) for the complete field definitions, JSON Schema, Objective-C types/selectors, compatibility behavior, and examples.
+
+Persist `try result.jsonData()`. Restore with `OptikosPrimeResult.fromJSON(_:)`, then either present `OptikosPrimeResultView(savedResultJSON:style:onFinished:)` / `OptikosPrimeSDKBridge.savedResultViewController(resultJSON:style:)`, or build a custom UI with `try restored.localizedContent()`. Both presentation methods retain local license validation and use current bundled translations. `.red` is supported; Objective-C hosts can select `OptikosPrimeResultStyleRed` with the `stylePreset` overload.
+
+Loading saved results preserves historical assessments without reevaluating answers. Store the original JSON bytes, not localized text. Unknown optional fields are accepted but not preserved on re-export. Unsupported schema versions or assessment codes produce decoding errors, never a normal fallback. Copy corrections apply to historical displays after the host app upgrades its SDK.
+
+## Third-party notices
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [APACHE-2.0.txt](APACHE-2.0.txt). Notices are also included in the framework slices. The SDK privacy manifest declares its app-private UserDefaults camera cache with reason `CA92.1`. Host privacy disclosures must still reflect the complete application and backend data handling.

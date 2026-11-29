@@ -80,6 +80,28 @@ struct TestAppTests {
         #expect(try JSONDecoder().decode(OptikosPrimeResult.self, from: data) == result)
     }
 
+    @Test @MainActor func savedResultAPIsAreAvailableInPublishedBinary() throws {
+        let configuration = try SampleSDKConfiguration.load()
+        try OptikosPrimeSDK.initialize(licenseKey: configuration.licenseKey, environment: configuration.environment)
+        defer { OptikosPrimeSDK.reset() }
+        let eye = OptikosPrimeEyeResult(hyperopia: 0, myopia: 0, astigmatism: 0, inconclusive: 0,
+            normal: 1, unmeasurableRangeMinimum: nil, unmeasurableRangeMaximum: nil)
+        let result = OptikosPrimeResult(measurementID: "saved-release-test", leftEye: eye, rightEye: eye,
+            left: [.init(type: .normal)], right: [.init(type: .normal)], questionnaire: .notAnswered)
+        let json = try result.jsonData()
+        let restored = try OptikosPrimeResult.fromJSON(json)
+        #expect(restored.schemaVersion == 2)
+        #expect(restored == result)
+        let english = try restored.localizedContent(language: "en")
+        let danish = try OptikosPrimeSDKBridge.localizedResultContent(resultJSON: json, language: "da-DK")
+        #expect(english.message != danish.message)
+        #expect(try restored.localizedContent(language: "ja-JP").message == english.message)
+        for style in [OptikosPrimeResultStyle.standard, .red] {
+            _ = try OptikosPrimeSDKBridge.savedResultViewController(resultJSON: json, language: "da-DK", stylePreset: style)
+        }
+        _ = try OptikosPrimeResultView(savedResultJSON: json, language: "nl", style: .red)
+    }
+
     @Test @MainActor func publishedErrorsUseDocumentedDomainAndCode() {
         let error = OptikosPrimeError.deviceNotSupported as NSError
         #expect(error.domain == OptikosPrimeSDKBridge.errorDomain)

@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Optikos Prime SDK result version 2",
+  "description": "Version 2 exported result. Optional nulls are accepted on input; SDK exports omit unknown values. Legacy version 1 decoding is documented separately.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "measurementID",
+    "leftEye",
+    "rightEye",
+    "left",
+    "right",
+    "results"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "measurementID": {
+      "type": "string"
+    },
+    "leftEye": {
+      "$ref": "#/$defs/eye"
+    },
+    "rightEye": {
+      "$ref": "#/$defs/eye"
+    },
+    "left": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assessment"
+      }
+    },
+    "right": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assessment"
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assessment"
+      }
+    },
+    "questionnaire": {
+      "enum": [
+        "notAnswered",
+        "normal",
+        "myopia",
+        "hyperopia",
+        "astigmatism",
+        "presbyopia",
+        null
+      ]
+    },
+    "questionnaireVersion": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "woreGlassesOrContactLenses": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "questionnaireAnswers": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "hasHeadache": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasEyeStrain": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "canSeeFar": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "canSeeNear": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "isOlderThan43": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "eye": {
+      "type": "object",
+      "required": [
+        "hyperopia",
+        "myopia",
+        "astigmatism",
+        "inconclusive",
+        "normal"
+      ],
+      "properties": {
+        "hyperopia": {
+          "type": "number"
+        },
+        "myopia": {
+          "type": "number"
+        },
+        "astigmatism": {
+          "type": "number"
+        },
+        "inconclusive": {
+          "type": "number"
+        },
+        "normal": {
+          "type": "number"
+        },
+        "unmeasurableRangeMinimum": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unmeasurableRangeMaximum": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "assessment": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "myopia",
+            "hyperopia",
+            "astigmatism",
+            "normal",
+            "presbyopia",
+            "inconclusive"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

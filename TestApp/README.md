@@ -1,12 +1,12 @@
 # Binary SDK test app
 
-For React Native host applications, see the [React Native integration guide](REACT_NATIVE.md). It covers the native adapter contract and setup; this repository contains a native test app, not a React Native bridge.
+For React Native host applications, see the [React Native integration guide](../REACT_NATIVE.md). It covers the native adapter contract and setup; this repository contains a native test app, not a React Native bridge.
 
 Open `TestApp.xcodeproj`, select your signing team if needed, and run on an iPhone with iOS 16.6 or later. Select **Swift** or **Objective-C**, then tap **Start full vision check** to open the complete SDK flow: instructions, camera and validation, results, and optional questionnaire. The example uses `isOlderThan43: true`.
 
 The app uses `com.optikosprime.SDKUIKitExample`. In `TestApp/Info.plist`, `SDKEnvironment` defaults to `development` for both Debug and Release builds. Change it to `production` to use production; rebuild and relaunch the app. Swift and Objective-C both select the matching `SDKDevelopmentLicenseKey` or `SDKProductionLicenseKey`. The supplied licenses are issued for this sample's bundle identifier; use matching licenses if you change it. Invalid settings or a missing license are reported in the app.
 
-The Xcode project references the binary OptikosPrimeSDK package, which downloads its versioned XCFramework and verifies its checksum. It does not use a local SDK source project.
+The Xcode project pins OptikosPrimeSDK **0.0.10**, which downloads its versioned XCFramework and verifies its checksum. It does not use a local SDK source project.
 
 Requires iOS 16.6 or later. Required dependencies are included automatically through Swift Package Manager.
 
