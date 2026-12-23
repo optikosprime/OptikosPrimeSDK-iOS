@@ -14,7 +14,7 @@ let package = Package(
             targets: ["OptikosPrimeSDK", "OptikosPrimeSDKDependencies"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/jurajantas/MediapipeSwiftPackage", from: "1.0.1")
+        .package(url: "https://github.com/jurajantas/MediapipeSwiftPackage", from: "1.0.2")
     ],
     targets: [
         .target(

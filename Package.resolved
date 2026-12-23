@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jurajantas/MediapipeSwiftPackage",
       "state" : {
-        "revision" : "f80b9a593a1ea03b7df8a70e34841d5b82c4d971",
-        "version" : "1.0.1"
+        "revision" : "331af19f556298ae1f52f058ffcdfa4d240f4834",
+        "version" : "1.0.2"
       }
     }
   ],

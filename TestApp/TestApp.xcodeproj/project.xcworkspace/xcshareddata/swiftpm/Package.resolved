@@ -1,14 +1,24 @@
 {
-  "pins": [
+  "originHash" : "43ee2a78b2fdf5e1e5f97406eaba019c9b1d4ff6d2ae74e8ef6bfda01f8dd6a9",
+  "pins" : [
     {
-      "identity": "mediapipeswiftpackage",
-      "kind": "remoteSourceControl",
-      "location": "https://github.com/jurajantas/MediapipeSwiftPackage",
-      "state": {
-        "revision": "f80b9a593a1ea03b7df8a70e34841d5b82c4d971",
-        "version": "1.0.1"
+      "identity" : "mediapipeswiftpackage",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jurajantas/MediapipeSwiftPackage",
+      "state" : {
+        "revision" : "331af19f556298ae1f52f058ffcdfa4d240f4834",
+        "version" : "1.0.2"
+      }
+    },
+    {
+      "identity" : "optikosprimesdk-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/optikosprime/OptikosPrimeSDK-iOS",
+      "state" : {
+        "revision" : "90bc2609a9ce82ddb580b373b9ff4d7872cd99b2",
+        "version" : "0.0.10"
       }
     }
   ],
-  "version": 3
+  "version" : 3
 }
